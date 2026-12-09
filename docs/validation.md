@@ -1,6 +1,21 @@
 # Validation record
 
-## Executed environment and results
+## Portfolio verification — December 9, 2026
+
+A fresh repository-local virtual environment installed successfully from `requirements.txt` on macOS ARM / Python 3.14.6. `python -m pip check` reported **No broken requirements found**. The package versions below also apply to this run.
+
+```text
+python -m pytest -q
+51 passed in 3.08s
+```
+
+A second run in a temporary copy of the publishable source, with no generated database or CSVs, passed **51 tests in 1.78s**. The application tests created the missing database automatically. `python -m src.data_generator` then generated 4,320 production batches and 25,920 defect records, including both CSV exports. Before removing generated files from version control, all their records matched the seed-42 generator; the SQLite file was byte-for-byte identical to a freshly generated database.
+
+The documented localhost launch succeeded on port 8502 because 8501 was occupied; `/_stcore/health` returned `ok`. Actual browser captures of Performance, an offline Ask FactoryIQ answer and Business value are included in the README. The assistant identified L11 at 5.96% scrap (5,944 / 99,710 inspected units). Captures use the full synthetic reporting period and default ROI assumptions. The repository selects the light theme to keep the existing white KPI cards readable.
+
+README relative links and screenshot files were checked locally; the public repository and OpenAI documentation URLs resolved. Windows, Linux, Python 3.11 and live OpenAI authentication were not exercised in this review.
+
+## Original executed environment and results — December 8, 2026
 
 Validated December 8, 2026 on macOS ARM with Python **3.14.6**, Streamlit **1.68.0**, pandas **3.1.2**, NumPy **2.5.5**, Plotly **6.9.0**, pytest **9.2.0**, and standard-library SQLite. Exact installed packages are recorded in `requirements-lock.txt`.
 
@@ -24,8 +39,6 @@ Server launched successfully using:
 ```
 
 The local health endpoint `http://127.0.0.1:8501/_stcore/health` returned **`ok`**. The browser rendered the title, 90-day scope, eight KPI cards, Plotly charts, tabs and controls. Streamlit AppTest exercised initial load, asking an example question, changing an area filter, clearing stale chat, adjusting the ROI input and handling a partially entered date range without exceptions. Browser verification supplements AppTest; no claim of exhaustive cross-browser or mobile testing is made.
-
-The two-page printable interview PDF was generated, both pages rendered to images and visually inspected for readable text, alignment and clipping. The bundled Poppler font configuration emitted warnings during rendering but produced both complete pages; no PDF layout issue was observed.
 
 ## Manually verifiable fixture
 

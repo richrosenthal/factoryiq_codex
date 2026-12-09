@@ -2,37 +2,56 @@
 
 A local, working manufacturing intelligence prototype: reconciled production KPIs, transparent investigation signals, a grounded question interface, and a business-value calculator. **All manufacturing data is synthetic.** No employer data, credentials or paid services are required.
 
-## Business problem and solution
+## Executive summary
 
 Manufacturing teams often spend time reconciling inspection exports and explaining which quality problems deserve attention. FactoryIQ provides a consistent denominator, makes costly patterns visible, and links engineering investigation to a testable business case. It supports decisions; it does not diagnose root cause or control equipment.
 
+The prototype combines a manufacturing dashboard, a grounded intelligence assistant and an ROI calculator to help engineers prioritize scrap and rework investigations and estimate potential cost avoidance and analysis capacity. These are illustrative opportunities, not demonstrated savings. Codex assisted development of the Python/Streamlit prototype, synthetic-data generator, automated tests and documentation; explicit KPI formulas, reproducible fixtures and human review remain the basis for evaluating its output.
+
 The offline assistant uses deterministic intent matching and structured templates, not a generative AI model. Optional LLM mode classifies question intent only; the same local calculation and response code supplies every numerical answer. The analytics are statistical screening rules, not trained machine learning.
 
-## Launch on this computer
+## Application screenshots
 
-Dependencies were installed in the parent workspace's `.venv`. From any terminal:
+Actual application captures using the canonical seed-42 synthetic dataset, with external LLM mode disabled.
 
-```bash
-cd /Users/richardrosenthal/Desktop/FactoryIQ_Codex/factoryiq_codex
-../.venv/bin/python -m streamlit run app.py --server.address 127.0.0.1 --server.port 8501
-```
+**Manufacturing dashboard** — weighted production and quality KPIs with a daily trend.
 
-Open [FactoryIQ locally](http://127.0.0.1:8501). If the existing server is still running, open that link directly; do not start a second instance on the same port. Stop a terminal-launched instance with Ctrl+C. Use `--server.port 8502` if another application owns 8501.
+![Manufacturing dashboard showing synthetic production KPIs and first-pass yield](docs/images/manufacturing-dashboard.jpg)
+
+**Intelligence assistant** — a verified answer with evidence, reporting scope and limitations.
+
+![Offline intelligence assistant answering which production line has the highest scrap rate](docs/images/intelligence-assistant.jpg)
+
+**ROI calculator** — hypothetical improvement inputs and annualized value; results are scenario estimates.
+
+![ROI calculator showing hypothetical inputs, value and payback using synthetic costs](docs/images/roi-calculator.jpg)
 
 ## Portable setup (Python 3.11+)
 
-From this repository directory on another machine:
+Install Python 3.11 or newer and Git. Clone the repository, create a local virtual environment and install the dependencies. On macOS or Linux:
 
 ```bash
+git clone https://github.com/richrosenthal/factoryiq_codex.git
+cd factoryiq_codex
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-python -m src.data_generator
 python -m pytest -q
-python -m streamlit run app.py
+python -m streamlit run app.py --server.address 127.0.0.1 --server.port 8501
 ```
 
-Windows activation: `.venv\Scripts\activate`. The portable requirements use compatible ranges. `requirements-lock.txt` records the exact packages installed for validation on macOS ARM / Python 3.14.6; it is an environment snapshot, not a guarantee of cross-platform or older-Python compatibility. Python 3.11 itself was not exercised here.
+On Windows PowerShell, use the same clone and `cd` commands, then run the virtual environment's Python directly (activation is optional):
+
+```powershell
+py -3 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m streamlit run app.py --server.address 127.0.0.1 --server.port 8501
+```
+
+Open [FactoryIQ locally](http://127.0.0.1:8501) after starting the server. Stop it with Ctrl+C. If port 8501 is occupied, use `--server.port 8502` and open `http://127.0.0.1:8502`.
+
+The portable requirements use compatible ranges. `requirements-lock.txt` records the exact packages installed for validation on macOS ARM / Python 3.14.6; it is an environment snapshot, not a guarantee of cross-platform or older-Python compatibility. Python 3.11 and Windows were not exercised here. See the [validation record](docs/validation.md) for actual checks.
 
 The app generates its SQLite database automatically on first launch. `python -m src.data_generator` explicitly regenerates the synthetic DB and CSVs, replacing those generated artifacts. Restart the app after regeneration because data is cached. No uploads or company-data ingestion are implemented.
 
@@ -43,8 +62,6 @@ The app generates its SQLite database automatically on first launch. `python -m 
 3. **Ask FactoryIQ:** select “Which production line has the highest scrap rate?” or ask about top defects, low yield, trends, equipment, shifts, priorities or scrap savings.
 4. **Business value:** adjust reductions, monthly engineering hours, labor rate and costs; explain assumptions and payback.
 5. **Methods & trust:** show denominators, filter scope, limitations and deployment boundaries.
-
-See [the three-minute script and executive explanation](docs/demo_script.md).
 
 ## Data and KPI contract
 
@@ -98,16 +115,15 @@ See [architecture and data dictionary](docs/architecture.md), [validation](docs/
 
 ## Optional OpenAI mode
 
-Disabled by default. No OpenAI SDK is required: a small standard-library HTTPS client calls the Responses API. Use an approved model with structured-output support available to your account; no model access is assumed. Set these variables **in the terminal that starts Streamlit**, then restart the server:
+Disabled by default. No OpenAI SDK is required: a small standard-library HTTPS client calls the Responses API. Use an approved model with structured-output support available to your account; no model access is assumed. Configure these variables **in the environment of the terminal that starts Streamlit**, then restart the server:
 
-```bash
-export FACTORYIQ_ENABLE_LLM=true
-export OPENAI_MODEL='YOUR_APPROVED_MODEL_ID'
-read -s 'OPENAI_API_KEY?OpenAI API key: '
-export OPENAI_API_KEY
-```
+| Variable | Value for optional external classification |
+|---|---|
+| `FACTORYIQ_ENABLE_LLM` | `true` (default: disabled) |
+| `OPENAI_MODEL` | Your approved model ID |
+| `OPENAI_API_KEY` | Your API key, kept outside version control |
 
-The hidden key prompt above is for zsh on this Mac. `.env.example` is documentation only; `.env` files are **not automatically loaded**. Never commit keys. Enable “Use external LLM to classify questions” in the assistant tab after configuration. Only the current question and fixed intent schema leave the computer; dataset rows, metrics and chat history are not sent. Question text can itself contain sensitive information: use synthetic questions only. API charges may apply.
+[`.env.example`](.env.example) contains placeholders only and is a configuration reference; `.env` files are **not automatically loaded**. No environment configuration is needed for the offline demo. Never commit keys. Enable “Use external LLM to classify questions” in the assistant tab after configuration. Only the current question and fixed intent schema leave the computer; dataset rows, metrics and chat history are not sent. Question text can itself contain sensitive information: use synthetic questions only. API charges may apply.
 
 The model can select an allowlisted intent; it cannot generate displayed statistics, execute SQL, change the database, call tools or control equipment. Strict enum validation, incomplete/refusal handling and a 20-second timeout fall back to offline templates. `store=false` is requested; it is not a blanket promise about provider retention, compliance or residency. Misclassification remains possible, and supported question scope stays deliberately narrow. Live API integration was not exercised with a real key; mocked tests cover request and fallback behavior.
 

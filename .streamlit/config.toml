@@ -1,0 +1,3 @@
+# The dashboard's existing white KPI cards and chart palette use a light theme.
+[theme]
+base = "light"

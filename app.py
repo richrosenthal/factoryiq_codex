@@ -275,4 +275,4 @@ All rates aggregate counts before division. Zero inspected units produce N/A, no
 
 **Scenario guide:** L03 deteriorates; EQ-11 has elevated scrap; Shift 3 in Alignment has a quality issue; site FPY gradually declines; Coating improves following a simulated intervention on October 24, 2026. These are deliberately injected patterns, not discovered real events.
 """)
-    st.caption("Project documentation contains the architecture, validation record, demo script, deployment roadmap and interview preparation materials.")
+    st.caption("Project documentation contains the architecture, validation record and production roadmap, including responsible AI considerations.")

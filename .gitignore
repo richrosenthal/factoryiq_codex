@@ -1,0 +1,54 @@
+# Operating-system metadata
+.DS_Store
+._*
+Thumbs.db
+
+# Python environments and generated caches
+.venv/
+venv/
+env/
+ENV/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+
+# Local configuration and credentials (the example contains placeholders only)
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+secrets.*
+credentials.*
+credentials/
+.aws/
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+
+# Reproducible synthetic data and local exports
+/data/*.db*
+/data/*.sqlite*
+/data/*.csv
+/output/
+
+# Personal preparation materials, never public project documentation
+*interview*
+*Interview*
+*INTERVIEW*
+*salary*
+*Salary*
+*compensation*
+*Compensation*
+*employer*notes*
+*Employer*Notes*
+/personal/
+/private/
+/prep/
